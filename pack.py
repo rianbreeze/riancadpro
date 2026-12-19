@@ -1,4 +1,4 @@
-import tomllib,subprocess as sp,pathlib as p,zipfile,hashlib,json,os
+mport tomllib,subprocess as sp,pathlib as p,zipfile,hashlib,json,os,sys
 P=p.Path
 sources={'pro':('U-C4N/Autocad-MCP','fb2d517ed0442b3d44b3c8fe7dd6cfcc7c915896','server.py'),'water':('puran-water/autocad-mcp','4e5aa9c6480a2096f739ff191cc5b25306c90281','-m'),'cad':('daobataotie/CAD-MCP','daf7502951175e01aba9126a702400186ba2d4f9','src/server.py'),'multi':('AnCode666/multiCAD-mcp','d724ee4cbc49dffc0f51f61608d02dbc5e1ed3a8','src/server.py')}
 for key in ['link',*sources]:
@@ -12,7 +12,7 @@ for key in ['link',*sources]:
  else: files['server.py']=P('server.py').read_bytes() if P('server.py').exists() else b''
  lock=out/(key+'.txt'); flags=['--python-platform','windows','--python-version','3.12','--only-binary',':all:']
  if not lock.exists(): sp.run(['uv','pip','compile','-',*flags,'--generate-hashes','--no-annotate','--no-header','-q','-o',str(lock)],input='\n'.join(deps),text=True,check=True)
- sp.run(['uv','pip','install','--dry-run',*flags,'--require-hashes','--no-deps','-r',str(lock)],check=True,stderr=None)
+ sp.run(['uv','pip','install','--dry-run','--python',sys.executable,*flags,'--require-hashes','--no-deps','-r',str(lock)],check=True,stderr=None)
  files['requirements.txt']=lock.read_bytes(); files['profile.json']=json.dumps(dict(id=key,repo=repo,revision=rev,entry=entry,hashes={n:hashlib.sha256(b).hexdigest() for n,b in files.items()})).encode()
  with zipfile.ZipFile(dest,'w') as z:
   for n,b in files.items(): z.writestr(zipfile.ZipInfo(n),b,zipfile.ZIP_DEFLATED)
